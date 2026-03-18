@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Termo</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===================================================
+   CSS VARIABLES — LIGHT THEME
+=================================================== */
+:root {
+  --bg: #ddeaf7;
+  --surface: #eef5fc;
+  --tile-empty: #d6e8f5;
+  --border-empty: #9fc5e0;
+  --border-filled: #5eaad8;
+  --header-color: #1e6aab;
+  --text: #14385c;
+  --text-light: #5a80a0;
+  --key-bg: #c8dff0;
+  --key-text: #14385c;
+  --correct: #4ade80;
+  --present: #fbbf24;
+  --absent: #8fa8be;
+  --shadow: 0 4px 24px rgba(30,106,171,0.10);
+  --shadow-lg: 0 8px 40px rgba(30,106,171,0.16);
+  --modal-bg: #eef5fc;
+  --modal-shadow: 0 20px 60px rgba(30,106,171,0.22);
+  --deco1: rgba(158,197,224,0.5);
+  --deco2: rgba(195,220,238,0.4);
+  --cursor-color: #1e6aab;
+  --divider: linear-gradient(to right, transparent, #9fc5e0, transparent);
+  --btn-grad: linear-gradient(135deg, #3a9ee0, #1e6aab);
+  --btn-shadow: 0 4px 16px rgba(30,106,171,0.3);
+  --hint-color: #e67e22;
+  --timer-color: #1e6aab;
+  --streak-color: #f97316;
+}
+
+/* DARK THEME */
+body.dark {
+  --bg: #0c0c0c; --surface: #181818; --tile-empty: #1e1212;
+  --border-empty: #3a1515; --border-filled: #cc2020;
+  --header-color: #ff3333; --text: #f0dede; --text-light: #886060;
+  --key-bg: #281515; --key-text: #f0dede;
+  --correct: #22bb55; --present: #cc9900; --absent: #3c3c3c;
+  --shadow: 0 4px 24px rgba(200,0,0,0.14);
+  --shadow-lg: 0 8px 40px rgba(200,0,0,0.22);
+  --modal-bg: #181818; --modal-shadow: 0 20px 60px rgba(200,0,0,0.3);
+  --deco1: rgba(140,0,0,0.14); --deco2: rgba(90,0,0,0.10);
+  --cursor-color: #ff3333;
+  --divider: linear-gradient(to right, transparent, #550000, transparent);
+  --btn-grad: linear-gradient(135deg, #cc2020, #800000);
+  --btn-shadow: 0 4px 16px rgba(200,0,0,0.4);
+  --hint-color: #ff9944;
+  --timer-color: #ff4444;
+  --streak-color: #ff6622;
+}
+
+/* COLORBLIND MODE */
+body.colorblind {
+  --correct: #0072b2;
+  --present: #e69f00;
+  --absent: #8fa8be;
+}
+body.colorblind.dark { --correct: #0099dd; --present: #ffbb33; --absent: #3c3c3c; }
+
+/* NO ANIMATIONS */
+body.no-anim *, body.no-anim *::before, body.no-anim *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text);
+  overflow-x: hidden;
+  transition: background 0.4s, color 0.4s;
+}
+
+body::before {
+  content: ''; position: fixed; top: -200px; right: -200px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--deco1) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+body::after {
+  content: ''; position: fixed; bottom: -200px; left: -200px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--deco2) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ===================================================
+   TOP BAR
+=================================================== */
+#topbar {
+  width: 100%; max-width: 520px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 0;
+  position: relative; z-index: 1;
+  animation: slideDown 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+  gap: 6px; flex-wrap: wrap;
+}
+
+.topbar-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--border-empty);
+  border-radius: 50px;
+  padding: 7px 13px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.74rem; font-weight: 800;
+  color: var(--text); cursor: pointer;
+  transition: all 0.2s; letter-spacing: 0.04em;
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 5px;
+  user-select: none; white-space: nowrap;
+}
+.topbar-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.topbar-btn:active { transform: translateY(1px); }
+.topbar-btn.active { background: var(--header-color); color: #fff; border-color: var(--header-color); }
+
+/* ===================================================
+   HEADER
+=================================================== */
+header {
+  width: 100%; max-width: 520px;
+  padding: 8px 20px 0; text-align: center;
+  position: relative; z-index: 1;
+  animation: slideDown 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+header h1 {
+  font-size: 2.6rem; font-weight: 900; letter-spacing: 0.18em;
+  color: var(--header-color);
+  text-shadow: 0 2px 14px rgba(30,106,171,0.18);
+  transition: color 0.4s, text-shadow 0.4s;
+}
+body.dark header h1 { text-shadow: 0 2px 20px rgba(255,50,50,0.35); }
+
+header p { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; letter-spacing: 0.05em; }
+
+.divider { width: 100%; height: 2px; background: var(--divider); margin: 10px 0; }
+
+/* MODE BADGE */
+#mode-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--surface); border: 1.5px solid var(--border-empty);
+  border-radius: 50px; padding: 4px 12px;
+  font-size: 0.75rem; font-weight: 800; color: var(--text-light);
+  margin-bottom: 4px; transition: all 0.3s;
+}
+
+/* TIMER BAR */
+#timer-wrap {
+  width: 100%; max-width: 340px;
+  margin: 0 auto 4px; display: none;
+}
+#timer-wrap.active { display: block; }
+#timer-bar-bg {
+  width: 100%; height: 8px; background: var(--border-empty);
+  border-radius: 10px; overflow: hidden;
+}
+#timer-bar {
+  height: 100%; background: var(--timer-color);
+  border-radius: 10px; transition: width 1s linear, background 0.3s;
+}
+#timer-text {
+  text-align: center; font-size: 0.8rem; font-weight: 800;
+  color: var(--timer-color); margin-top: 2px;
+}
+
+/* INFINITE STREAK */
+#streak-display {
+  display: none; align-items: center; gap: 6px;
+  font-size: 0.85rem; font-weight: 800; color: var(--streak-color);
+  margin-bottom: 2px;
+}
+#streak-display.active { display: flex; justify-content: center; }
+
+/* HINT BAR */
+#hint-bar {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 2px 0; min-height: 24px;
+}
+.hint-token {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--hint-color); cursor: pointer;
+  transition: all 0.2s; border: none;
+  box-shadow: 0 2px 6px rgba(230,126,34,0.4);
+  font-size: 0.75rem; display: flex; align-items: center; justify-content: center;
+}
+.hint-token:hover { transform: scale(1.2); }
+.hint-token.used { background: var(--border-empty); cursor: default; box-shadow: none; opacity: 0.5; }
+#hint-label { font-size: 0.72rem; color: var(--text-light); font-weight: 700; }
+
+/* ===================================================
+   TOAST
+=================================================== */
+#toast {
+  position: fixed; top: 24px; left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: var(--text); color: var(--bg);
+  padding: 10px 24px; border-radius: 50px;
+  font-weight: 700; font-size: 0.95rem; z-index: 300;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none; box-shadow: var(--shadow-lg); letter-spacing: 0.03em;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===================================================
+   GRID
+=================================================== */
+#grid {
+  display: grid; grid-template-rows: repeat(6, 1fr);
+  gap: 7px; padding: 8px 0;
+  position: relative; z-index: 1;
+}
+
+.row {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 7px; animation: fadeInUp 0.5s both;
+}
+.row:nth-child(1){animation-delay:0.06s}
+.row:nth-child(2){animation-delay:0.11s}
+.row:nth-child(3){animation-delay:0.16s}
+.row:nth-child(4){animation-delay:0.21s}
+.row:nth-child(5){animation-delay:0.26s}
+.row:nth-child(6){animation-delay:0.31s}
+
+.tile {
+  width: 56px; height: 56px;
+  border: 2.5px solid var(--border-empty);
+  background: var(--tile-empty); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.65rem; font-weight: 900; color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.3s, box-shadow 0.2s, color 0.3s;
+  position: relative; box-shadow: 0 2px 8px rgba(30,106,171,0.06);
+  user-select: none;
+}
+
+.tile.cursor {
+  border-color: var(--cursor-color);
+  box-shadow: 0 0 0 3px rgba(30,106,171,0.18), 0 2px 10px rgba(30,106,171,0.12);
+  background: var(--surface);
+}
+body.dark .tile.cursor { box-shadow: 0 0 0 3px rgba(255,40,40,0.28), 0 2px 10px rgba(200,0,0,0.2); }
+
+.tile.cursor::after {
+  content: ''; position: absolute; bottom: 7px;
+  width: 22px; height: 3px; background: var(--cursor-color);
+  border-radius: 2px; animation: blink 1s step-end infinite;
+}
+.tile.cursor.filled::after { display: none; }
+
+.tile.hinted { border-color: var(--hint-color) !important; box-shadow: 0 0 0 3px rgba(230,126,34,0.25) !important; }
+
+.tile.filled { border-color: var(--border-filled); animation: pop 0.12s ease; }
+.tile.revealed { color: #fff; border-color: transparent; cursor: default; }
+.tile.correct { background: var(--correct); box-shadow: 0 4px 16px rgba(74,222,128,0.3); }
+.tile.present { background: var(--present); box-shadow: 0 4px 16px rgba(251,191,36,0.3); }
+.tile.absent  { background: var(--absent);  box-shadow: none; }
+
+.tile.flip { animation: flip 0.5s ease forwards; }
+.row.shake { animation: shake 0.5s ease; }
+.tile.bounce { animation: bounce 0.4s ease; }
+
+/* ===================================================
+   KEYBOARD
+=================================================== */
+#keyboard {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 0 10px 12px;
+  position: relative; z-index: 1;
+  animation: fadeInUp 0.7s 0.3s both;
+}
+.kb-row { display: flex; justify-content: center; gap: 5px; }
+.key {
+  height: 48px; min-width: 32px; padding: 0 6px;
+  border: none; border-radius: 8px;
+  background: var(--key-bg); color: var(--key-text);
+  font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease, background 0.3s, color 0.3s;
+  box-shadow: 0 2px 8px rgba(30,106,171,0.08), inset 0 -3px 0 rgba(0,0,0,0.08);
+  letter-spacing: 0.03em; user-select: none;
+}
+.key:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(30,106,171,0.2), inset 0 -3px 0 rgba(0,0,0,0.08); }
+.key:active { transform: translateY(1px); box-shadow: 0 1px 4px rgba(30,106,171,0.08); }
+.key.wide { min-width: 52px; font-size: 0.72rem; }
+.key.correct { background: var(--correct); color: #fff; box-shadow: 0 2px 8px rgba(74,222,128,0.35), inset 0 -3px 0 rgba(0,0,0,0.1); }
+.key.present { background: var(--present); color: #fff; box-shadow: 0 2px 8px rgba(251,191,36,0.35), inset 0 -3px 0 rgba(0,0,0,0.1); }
+.key.absent  { background: var(--absent);  color: #fff; box-shadow: none; }
+
+/* ===================================================
+   ANIMATIONS
+=================================================== */
+@keyframes blink    { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes flip     { 0%{transform:rotateX(0)} 49%{transform:rotateX(-90deg)} 50%{transform:rotateX(-90deg)} 100%{transform:rotateX(0)} }
+@keyframes pop      { 0%{transform:scale(1)} 50%{transform:scale(1.13)} 100%{transform:scale(1)} }
+@keyframes shake    { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+@keyframes bounce   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+@keyframes slideDown{ from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+@keyframes scaleIn  { from{opacity:0;transform:scale(0.85) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes timerPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+/* ===================================================
+   MODALS (shared)
+=================================================== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,30,55,0.38);
+  backdrop-filter: blur(7px); z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+body.dark .modal-overlay { background: rgba(0,0,0,0.65); }
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+
+.modal-box {
+  background: var(--modal-bg); border-radius: 22px;
+  padding: 28px 28px 24px; max-width: 360px; width: 92%;
+  text-align: center; box-shadow: var(--modal-shadow);
+  transform: scale(0.85) translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), background 0.4s;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-overlay.show .modal-box { transform: scale(1) translateY(0); }
+
+.modal-title {
+  font-size: 1.4rem; font-weight: 900; color: var(--header-color);
+  margin-bottom: 16px; letter-spacing: 0.05em;
+}
+.modal-close {
+  position: absolute; top: 14px; right: 18px;
+  background: none; border: none; font-size: 1.3rem;
+  cursor: pointer; color: var(--text-light);
+  transition: color 0.2s; line-height: 1;
+}
+.modal-close:hover { color: var(--text); }
+.modal-box { position: relative; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--btn-grad); color: #fff; border: none;
+  border-radius: 50px; padding: 11px 28px;
+  font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 800;
+  cursor: pointer; letter-spacing: 0.05em;
+  transition: all 0.2s;
+  box-shadow: var(--btn-shadow), inset 0 -3px 0 rgba(0,0,0,0.15);
+  margin: 4px;
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn:active { transform: translateY(1px); }
+.btn.secondary {
+  background: var(--surface); color: var(--text);
+  border: 1.5px solid var(--border-empty);
+  box-shadow: var(--shadow);
+}
+
+/* ===================================================
+   END MODAL
+=================================================== */
+#end-emoji   { font-size: 2.8rem; margin-bottom: 8px; }
+#end-title   { font-size: 1.5rem; font-weight: 900; color: var(--header-color); margin-bottom: 6px; }
+#end-label   { font-size: 0.75rem; color: var(--text-light); letter-spacing: 0.08em; text-transform: uppercase; }
+#end-word    { font-size: 2.2rem; font-weight: 900; color: var(--text); letter-spacing: 0.14em; margin: 4px 0 12px; }
+#end-attempts{ font-size: 0.9rem; color: var(--text-light); margin-bottom: 12px; }
+#end-attempts span { font-weight: 900; color: var(--header-color); }
+
+/* Share grid */
+#share-grid { font-family: monospace; font-size: 1.3rem; line-height: 1.4; margin: 10px 0; letter-spacing: 2px; }
+
+/* ===================================================
+   STATS MODAL
+=================================================== */
+.stat-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 8px; margin-bottom: 16px;
+}
+.stat-box {
+  background: var(--tile-empty); border-radius: 10px;
+  padding: 10px 6px; text-align: center;
+}
+.stat-number { font-size: 1.6rem; font-weight: 900; color: var(--header-color); }
+.stat-label  { font-size: 0.62rem; color: var(--text-light); font-weight: 700; letter-spacing: 0.04em; margin-top: 2px; }
+
+.dist-row {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 5px; font-size: 0.78rem; font-weight: 800;
+}
+.dist-label { width: 14px; text-align: right; color: var(--text-light); flex-shrink: 0; }
+.dist-bar-bg { flex: 1; background: var(--border-empty); border-radius: 4px; height: 16px; overflow: hidden; }
+.dist-bar { height: 100%; background: var(--btn-grad); border-radius: 4px; min-width: 4px; transition: width 0.6s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; }
+.dist-bar span { font-size: 0.65rem; color: #fff; font-weight: 900; }
+.dist-bar.highlight { background: var(--correct); }
+
+/* ===================================================
+   SETTINGS MODAL
+=================================================== */
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--border-empty);
+  gap: 10px;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 0.85rem; font-weight: 700; }
+.setting-desc  { font-size: 0.72rem; color: var(--text-light); }
+
+/* Toggle switch */
+.toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0; background: var(--border-empty);
+  border-radius: 24px; cursor: pointer; transition: 0.3s;
+}
+.toggle-slider::before {
+  content: ''; position: absolute; width: 18px; height: 18px;
+  left: 3px; bottom: 3px; background: #fff; border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle input:checked + .toggle-slider { background: var(--header-color); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Mode selector */
+.mode-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 6px 0; }
+.mode-btn {
+  padding: 6px 14px; border-radius: 50px;
+  border: 1.5px solid var(--border-empty);
+  background: var(--surface); color: var(--text);
+  font-family: 'Nunito', sans-serif; font-size: 0.74rem; font-weight: 800;
+  cursor: pointer; transition: all 0.2s;
+}
+.mode-btn:hover { border-color: var(--header-color); }
+.mode-btn.active { background: var(--header-color); color: #fff; border-color: var(--header-color); }
+
+/* ===================================================
+   CONFETTI
+=================================================== */
+#confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+
+/* ===================================================
+   RESPONSIVE
+=================================================== */
+@media (max-width: 400px) {
+  .tile { width: 52px; height: 52px; font-size: 1.5rem; }
+  .key { height: 44px; min-width: 28px; font-size: 0.82rem; }
+  .key.wide { min-width: 46px; }
+  header h1 { font-size: 2.2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <button class="topbar-btn" onclick="startGame()">🔄 Novo Jogo</button>
+  <button class="topbar-btn" onclick="openModal('stats-modal')">📊 Stats</button>
+  <button class="topbar-btn" onclick="openModal('settings-modal')">⚙️ Config</button>
+  <button class="topbar-btn" id="theme-btn" onclick="toggleTheme()">
+    <span id="theme-icon">🌙</span><span id="theme-label">Escuro</span>
+  </button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <h1>TERMO</h1>
+  <div id="mode-badge">🎮 Normal</div>
+  <div id="streak-display">🔥 Sequência: <span id="streak-num">0</span></div>
+  <div id="timer-wrap">
+    <div id="timer-bar-bg"><div id="timer-bar" style="width:100%"></div></div>
+    <div id="timer-text">60s</div>
+  </div>
+  <div id="hint-bar">
+    <span id="hint-label">💡 Dicas:</span>
+  </div>
+  <div class="divider"></div>
+</header>
+
+<!-- GRID -->
+<div id="grid"></div>
+
+<!-- KEYBOARD -->
+<div id="keyboard"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- CONFETTI -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ========== END MODAL ========== -->
+<div class="modal-overlay" id="end-modal">
+  <div class="modal-box">
+    <div id="end-emoji">🎉</div>
+    <div id="end-title">Parabéns!</div>
+    <div id="end-label">A palavra era</div>
+    <div id="end-word"></div>
+    <div id="end-attempts"></div>
+    <div id="share-grid"></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px">
+      <button class="btn" onclick="copyShare()">📋 Copiar Resultado</button>
+      <button class="btn" onclick="startGame()">🔄 Jogar Novamente</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== STATS MODAL ========== -->
+<div class="modal-overlay" id="stats-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('stats-modal')">✕</button>
+    <div class="modal-title">📊 Estatísticas</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-number" id="st-played">0</div><div class="stat-label">Jogadas</div></div>
+      <div class="stat-box"><div class="stat-number" id="st-wins">0</div><div class="stat-label">Vitórias</div></div>
+      <div class="stat-box"><div class="stat-number" id="st-streak">0</div><div class="stat-label">Sequência</div></div>
+      <div class="stat-box"><div class="stat-number" id="st-best">0</div><div class="stat-label">Melhor</div></div>
+    </div>
+    <div style="font-size:0.75rem;font-weight:800;color:var(--text-light);text-align:left;margin-bottom:8px;letter-spacing:0.06em;text-transform:uppercase">Distribuição de Tentativas</div>
+    <div id="dist-bars"></div>
+    <div style="margin-top:8px;font-size:0.72rem;color:var(--text-light)">Taxa de vitória: <span id="st-rate" style="font-weight:900;color:var(--header-color)">0%</span></div>
+    <button class="btn secondary" style="margin-top:14px;width:100%" onclick="closeModal('stats-modal')">Fechar</button>
+  </div>
+</div>
+
+<!-- ========== SETTINGS MODAL ========== -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('settings-modal')">✕</button>
+    <div class="modal-title">⚙️ Configurações</div>
+
+    <div style="font-size:0.75rem;font-weight:800;color:var(--text-light);text-align:left;margin-bottom:8px;letter-spacing:0.06em;text-transform:uppercase">Modo de Jogo</div>
+    <div class="mode-btns">
+      <button class="mode-btn active" id="mode-btn-normal"   onclick="setMode('normal')">🎮 Normal</button>
+      <button class="mode-btn"        id="mode-btn-hard"     onclick="setMode('hard')">🔥 Difícil</button>
+      <button class="mode-btn"        id="mode-btn-timer"    onclick="setMode('timer')">⏱️ Tempo</button>
+      <button class="mode-btn"        id="mode-btn-infinite" onclick="setMode('infinite')">♾️ Infinito</button>
+    </div>
+    <p style="font-size:0.72rem;color:var(--text-light);margin:6px 0 14px;text-align:center" id="mode-desc">Modo padrão — 6 tentativas para adivinhar.</p>
+
+    <div class="setting-row">
+      <div><div class="setting-label">🌙 Tema Escuro</div></div>
+      <label class="toggle"><input type="checkbox" id="tog-dark" onchange="toggleTheme()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">👁️ Modo Daltônico</div><div class="setting-desc">Azul/laranja em vez de verde/amarelo</div></div>
+      <label class="toggle"><input type="checkbox" id="tog-colorblind" onchange="toggleColorblind()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">🚫 Sem Animações</div><div class="setting-desc">Para sensibilidade a movimento</div></div>
+      <label class="toggle"><input type="checkbox" id="tog-noanim" onchange="toggleNoAnim()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">🔊 Sons</div><div class="setting-desc">Efeitos sonoros ao jogar</div></div>
+      <label class="toggle"><input type="checkbox" id="tog-sound" onchange="toggleSound()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">💡 Dicas</div><div class="setting-desc">2 dicas por partida (revela letra)</div></div>
+      <label class="toggle"><input type="checkbox" id="tog-hints" onchange="toggleHints()"><span class="toggle-slider"></span></label>
+    </div>
+
+    <button class="btn secondary" style="margin-top:14px;width:100%" onclick="applyAndNewGame()">Aplicar e Novo Jogo</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  WORD LIST
+// ============================================================
+const WORDS = [
+  "ARROZ","BANCO","BRAVO","CAMPO","CANTO","CARGO","CARTA","CERTO","CHAVE","CHUVA",
+  "CLARO","COBRA","CORPO","CRISE","DANÇA","DIETA","DUPLA","FESTA","FILHO","FRUTA",
+  "GENTE","GLOBO","GRUPO","HUMOR","JOGAR","LARGO","LEITE","LETRA","LIGAR","LIMPO",
+  "LINDA","LIVRE","LUGAR","MAMÃO","MANGA","MARCO","MASSA","MUNDO","MUSEU","NADAR",
+  "NOITE","NORTE","NUVEM","PARAR","PARTE","PASTA","PEDRA","PEIXE","PERNA","PERTO",
+  "PISTA","PLANO","PODER","PONTE","PORTO","POSTO","PRATA","PRAZO","PROVA","PULSO",
+  "QUEDA","RÁDIO","RAZÃO","RECUO","RITMO","ROCHA","SALDO","SALTO","SAÚDE","SELVA",
+  "SENHA","SÉRIE","SÉRIO","SERVE","SOBRE","SOLAR","SORTE","TANTO","TERRA","TINTO",
+  "TOQUE","TORCE","TURMA","ÚNICO","UNIÃO","VALOR","VELHO","VENTO","VERDE","VERSO",
+  "ABRIR","ACIMA","AINDA","ALUNO","AMIGO","AMPLO","ANDAR","ANTES","AREIA","ÁRIDO",
+  "ARMAR","ASSAR","BAIXO","BALÃO","BARCO","BEBER","BILHA","BIOMA","BLOCO","BREVE",
+  "BURRO","CABER","CALOR","CAPAZ","CEDRO","CEROL","CHEIO","CHORO","CINCO","CINTO",
+  "CIRCO","COISA","CORAR","CORDA","CORTE","COSTA","COURO","CRAVO","CRIAR","CURAR",
+  "DENTE","DOBRO","DRAMA","ÉGUA","ELMO","ELITE","ENTRE","FALAR","FAIXA","FALSO",
+  "FARDO","FATOR","FAVOR","FEBRE","FICAR","FIRMA","FLOCO","FOBIA","FOLHA","FUNDO",
+  "FUSÃO","GANHO","GARFO","GARRA","GESTO","GIRAR","GOLPE","GRADE","GRAVE","GRAÇA",
+  "HERÓI","LEÃO","LEGAL","LISTA","LONGO","LUTAR","LUXO","MAGIA","MAIOR","MANSO",
+  "MARÉ","MATAR","MEIGA","MENOR","MESA","METAL","MOEDA","MOLHO","MORAR","MORTE",
+  "MOTIM","NAÇÃO","NOBRE","NOÇÃO","PAGAR","PALCO","PAUSA","PAVIO","PEGAR","PERDA",
+  "PIANO","PILHA","PINGO","PLUMA","POLVO","POMAR","POMBO","PRAIA","PRESO","PRETO",
+  "PRONTO","PUNHO","PUREZA","QUASE","RADAR","RAMOS","RAMPA","REZAR","RIVAL","ROLHA",
+  "ROMBO","ROSTO","RUÍDO","SABOR","SABER","SAÍDA","SAMBA","SINAL","SOLTO","SOMAR",
+  "SOPRO","SUAVE","SURDO","TECLA","TENSO","TIGRE","TOMAR","TOPAR","TORTO","TOTAL",
+  "TRAÇO","TRAMA","TREVO","TROCO","VAIAR","VAPOR","VAZIO","VELAR","VELOZ","VENCER",
+  "VIRAR","VIVER","VOTAR","BANHO","BAQUE","BARCA","BARRO","BEIRA","BOCAL","BOLHA",
+  "BOLSO","BOMBA","BROCA","BUFAR","BURLA","CABRA","CACHO","CANIL","CANOA","CAPIM",
+  "CAULE","CAVAR","CENAS","CHATA","CHIAR","CHULO","CLONE","COCHO","COLMO","COXIA",
+  "CUNHA","CUPIM","CURVA","CUTIA","DARDO","DELTA","DEUSA","DISCO","DORSO","DROGA",
+  "DUELO","FAROL","FARTO","FEITO","FERIR","FIBRA","FISGA","FIXAR","FLORA","FOICE",
+  "FORCA","FORJA","FORMA","FREIO","FRUTO","FUGIR","FUNGO","FURNA","GAITA","GALHO",
+  "GANSO","GAZUA","GEMER","GERIR","GRUDE","GRUMO","GUETO","GUIAR","HASTE","HORTA",
+  "HOTEL","JAMBO","JEITO","JUNCO","LAPSO","LARDO","LEBRE","LENHA","LIAME","LIDAR",
+  "LIXA","LIXAR","LOMBO","LONGE","LOUÇA","MACHO","MAGRO","MALHA","MALTE","MOLDE",
+  "MONTE","MORSA","MOSTO","MUDEZ","MULTA","MURAL","MUSGO","NAIPE","NERVO","NINHO",
+  "NORMA","OBRAS","OLHAR","OMBRO","ONDAS","OUSAR","OUVIR","PAUZA","PAVÃO","PAVOR",
+  "PELAR","PENAR","PESAR","PIADA","PICAR","PILAR","PINGA","POEMA","POLPA","POMPA",
+  "PORCO","POTRO","PRAGA","PUDIM","QUOTA","RACHA","RAIAR","RAIVA","RAPAZ","RASPA",
+  "REMAR","RIGOR","RIMAS","RODAR","ROGAR","RONCA","ROSCA","ROUPA","SACAR","SAGAZ",
+  "SALÃO","SALVO","SAQUE","SECAR","SEGAR","SENDA","SENSO","SERPE","SERVO","SILVA",
+  "SONHO","SONDA","SORVO","SOVAR","SUBIR","SUMAR","SUMIR","SUPOR","SURRA","SUSTO",
+  "TACHO","TALCO","TAMPO","TARDO","TECER","TELHA","TEMER","TENOR","TENRO","TERNO",
+  "TIÇÃO","TIRAR","TOMBO","TONER","TORNO","TORSO","TOSCO","TOUCA","TRAIR","TRATO",
+  "TRELA","TREMA","TUMOR","TURVA","UNGIR","UNTAR","URSOS","USINA","VADIO","VAGAR",
+  "VAGÃO","VALHA","VEADO","VELHA","VIDRO","VIGOR","VILÃO","VIOLA","VIRIL","VOGAR",
+  "VORAZ","ZINCO","ZURRA","LIÇÃO","OPÇÃO","NOÇÃO","NAÇÃO","FUSÃO","LAÇOS","TRAÇO",
+  "GRAÇA","PRAÇA","FORÇA","MOÇÃO","RAZÃO","BALÃO","PAVÃO","VAGÃO","SALÃO","MAMÃO",
+  "LEÃO","SALDO","RÁDIO","SAÚDE","RUÍDO","SÉRIE","SÉRIO","HERÓI","ÚNICO","RÁDIO"
+];
+const VALID_WORDS = [...new Set(WORDS.filter(w => w.length === 5))];
+
+function stripAccents(s) {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// ============================================================
+//  SETTINGS & PERSISTENCE
+// ============================================================
+let settings = {
+  mode: 'normal',       // normal | hard | timer | infinite
+  dark: false,
+  colorblind: false,
+  noAnim: false,
+  sound: false,
+  hints: false,
+};
+
+let stats = {
+  played: 0, wins: 0,
+  currentStreak: 0, bestStreak: 0,
+  dist: {1:0,2:0,3:0,4:0,5:0,6:0}
+};
+
+function saveData() {
+  try {
+    localStorage.setItem('termo_settings', JSON.stringify(settings));
+    localStorage.setItem('termo_stats', JSON.stringify(stats));
+  } catch(e) {}
+}
+function loadData() {
+  try {
+    const s = localStorage.getItem('termo_settings');
+    if (s) settings = {...settings, ...JSON.parse(s)};
+    const st = localStorage.getItem('termo_stats');
+    if (st) stats = {...stats, ...JSON.parse(st)};
+  } catch(e) {}
+}
+
+// ============================================================
+//  GAME STATE
+// ============================================================
+let targetWord, targetStripped;
+let currentRow, currentCol, gameOver;
+let isRevealing = false;   // blocks input while tiles are flipping
+let board, keyState;
+let revealedResults = []; // for share
+let infiniteStreak = 0;
+
+// Hard mode: required letters and positions
+let hardRequired = []; // {letter, type:'correct'|'present', pos}
+
+// Timer
+let timerInterval = null;
+let timerSeconds  = 60;
+const TIMER_MAX   = 60;
+
+// Hints
+let hintsUsed     = 0;
+const MAX_HINTS   = 2;
+let hintedCols    = [];
+
+// ============================================================
+//  INIT
+// ============================================================
+function init() {
+  loadData();
+  applySettings();
+  startGame();
+}
+
+function applySettings() {
+  // Theme
+  document.body.classList.toggle('dark', settings.dark);
+  document.getElementById('theme-icon').textContent  = settings.dark ? '☀️' : '🌙';
+  document.getElementById('theme-label').textContent = settings.dark ? 'Claro' : 'Escuro';
+  document.getElementById('tog-dark').checked = settings.dark;
+
+  // Colorblind
+  document.body.classList.toggle('colorblind', settings.colorblind);
+  document.getElementById('tog-colorblind').checked = settings.colorblind;
+
+  // No anim
+  document.body.classList.toggle('no-anim', settings.noAnim);
+  document.getElementById('tog-noanim').checked = settings.noAnim;
+
+  // Sound
+  document.getElementById('tog-sound').checked = settings.sound;
+
+  // Hints
+  document.getElementById('tog-hints').checked = settings.hints;
+
+  // Mode buttons
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  const mb = document.getElementById(`mode-btn-${settings.mode}`);
+  if (mb) mb.classList.add('active');
+  updateModeDesc();
+}
+
+// ============================================================
+//  START GAME
+// ============================================================
+function startGame() {
+  // pick word
+  targetWord     = VALID_WORDS[Math.floor(Math.random() * VALID_WORDS.length)];
+  targetStripped = stripAccents(targetWord);
+  currentRow = 0; currentCol = 0; gameOver = false;
+  board = Array.from({length:6}, () => Array(5).fill(''));
+  keyState = {}; revealedResults = []; hardRequired = [];
+  hintsUsed = 0; hintedCols = [];
+  isRevealing = false;
+
+  // Stop any running timer
+  clearInterval(timerInterval);
+
+  renderGrid();
+  renderKeyboard();
+  renderHints();
+  updateModeBadge();
+  closeAllModals();
+
+  // Timer mode setup
+  const timerWrap = document.getElementById('timer-wrap');
+  if (settings.mode === 'timer') {
+    timerSeconds = TIMER_MAX;
+    timerWrap.classList.add('active');
+    updateTimerUI();
+    startTimer();
+  } else {
+    timerWrap.classList.remove('active');
+  }
+
+  // Infinite streak
+  const sd = document.getElementById('streak-display');
+  if (settings.mode === 'infinite') {
+    sd.classList.add('active');
+    document.getElementById('streak-num').textContent = infiniteStreak;
+  } else {
+    sd.classList.remove('active');
+    infiniteStreak = 0;
+  }
+}
+
+// ============================================================
+//  TIMER MODE
+// ============================================================
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerUI();
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      gameOver = true;
+      playSound('lose');
+      updateStats(false, 0);
+      showEndModal(false, 0);
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const pct = (timerSeconds / TIMER_MAX) * 100;
+  const bar = document.getElementById('timer-bar');
+  bar.style.width = pct + '%';
+  bar.style.background = timerSeconds > 20 ? 'var(--timer-color)'
+    : timerSeconds > 10 ? '#f97316' : '#ef4444';
+  document.getElementById('timer-text').textContent = timerSeconds + 's';
+  if (timerSeconds <= 10) {
+    bar.style.animation = 'timerPulse 0.5s ease infinite';
+  }
+}
+
+// ============================================================
+//  GRID & CURSOR
+// ============================================================
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (let r = 0; r < 6; r++) {
+    const row = document.createElement('div');
+    row.className = 'row'; row.id = `row-${r}`;
+    for (let c = 0; c < 5; c++) {
+      const tile = document.createElement('div');
+      tile.className = 'tile'; tile.id = `tile-${r}-${c}`;
+      const _r=r, _c=c;
+      tile.addEventListener('click', () => {
+        if (gameOver || _r !== currentRow) return;
+        if (tile.classList.contains('revealed')) return;
+        currentCol = _c; updateCursor();
+      });
+      row.appendChild(tile);
+    }
+    grid.appendChild(row);
+  }
+  updateCursor();
+}
+
+function updateCursor() {
+  for (let c = 0; c < 5; c++) {
+    const t = document.getElementById(`tile-${currentRow}-${c}`);
+    if (t) t.classList.remove('cursor');
+  }
+  if (currentCol <= 4) {
+    const t = document.getElementById(`tile-${currentRow}-${currentCol}`);
+    if (t && !t.classList.contains('revealed')) t.classList.add('cursor');
+  }
+}
+
+// ============================================================
+//  KEYBOARD
+// ============================================================
+const KB_ROWS = [
+  ['Q','W','E','R','T','Y','U','I','O','P'],
+  ['A','S','D','F','G','H','J','K','L'],
+  ['ENTER','Z','X','C','V','B','N','M','⌫']
+];
+
+function renderKeyboard() {
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+  KB_ROWS.forEach(row => {
+    const div = document.createElement('div'); div.className = 'kb-row';
+    row.forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'key' + (k.length > 1 ? ' wide' : '');
+      btn.textContent = k; btn.id = `key-${k}`;
+      btn.addEventListener('click', () => handleKey(k));
+      div.appendChild(btn);
+    });
+    kb.appendChild(div);
+  });
+}
+
+// ============================================================
+//  INPUT
+// ============================================================
+function handleKey(key) {
+  if (gameOver || isRevealing) return;
+  if (key === '⌫' || key === 'BACKSPACE') deleteLetter();
+  else if (key === 'ENTER') submitRow();
+  else if (/^[A-Z]$/.test(key)) addLetter(key);
+}
+
+function addLetter(letter) {
+  if (currentCol >= 5) return;
+  board[currentRow][currentCol] = letter;
+  const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+  tile.classList.remove('cursor'); tile.textContent = letter;
+  tile.classList.add('filled');
+  playSound('type');
+  currentCol = Math.min(currentCol + 1, 5);
+  updateCursor();
+}
+
+function deleteLetter() {
+  let col = currentCol >= 5 ? 4 : currentCol;
+  if (board[currentRow][col] !== '') {
+    board[currentRow][col] = '';
+    const tile = document.getElementById(`tile-${currentRow}-${col}`);
+    tile.textContent = ''; tile.classList.remove('filled');
+    currentCol = col;
+  } else if (col > 0) {
+    col--;
+    board[currentRow][col] = '';
+    const tile = document.getElementById(`tile-${currentRow}-${col}`);
+    tile.textContent = ''; tile.classList.remove('filled');
+    currentCol = col;
+  }
+  updateCursor();
+}
+
+// ============================================================
+//  SUBMIT
+// ============================================================
+function submitRow() {
+  if (board[currentRow].some(l => l === '')) {
+    shakeRow(currentRow); showToast('Complete todos os quadrados!'); return;
+  }
+
+  const guess = board[currentRow].join('');
+  const guessStripped = stripAccents(guess);
+
+  // Hard mode validation
+  if (settings.mode === 'hard') {
+    for (const req of hardRequired) {
+      if (req.type === 'correct') {
+        if (guessStripped[req.pos] !== req.letter) {
+          shakeRow(currentRow);
+          showToast(`Posição ${req.pos+1} deve ser ${req.letter}!`);
+          return;
+        }
+      } else {
+        if (!guessStripped.includes(req.letter)) {
+          shakeRow(currentRow);
+          showToast(`Deve usar a letra ${req.letter}!`);
+          return;
+        }
+      }
+    }
+  }
+
+  const result = evaluateGuess(guessStripped);
+  revealedResults.push({result, guess});
+  revealRow(currentRow, result, guess);
+}
+
+function evaluateGuess(guess) {
+  const result = Array(5).fill('absent');
+  const target = targetStripped.split('');
+  const g      = guess.split('');
+  const tCopy  = [...target];
+  const used   = Array(5).fill(false);
+
+  for (let i = 0; i < 5; i++) {
+    if (g[i] === target[i]) { result[i]='correct'; tCopy[i]=null; used[i]=true; }
+  }
+  for (let i = 0; i < 5; i++) {
+    if (used[i]) continue;
+    const idx = tCopy.indexOf(g[i]);
+    if (idx !== -1) { result[i]='present'; tCopy[idx]=null; }
+  }
+  return result;
+}
+
+function revealRow(row, result, guess) {
+  const delay = 300;
+  isRevealing = true;   // block input during animation
+
+  for (let c = 0; c < 5; c++) {
+    const t = document.getElementById(`tile-${row}-${c}`);
+    if (t) t.classList.remove('cursor');
+  }
+
+  result.forEach((state, col) => {
+    setTimeout(() => {
+      const tile = document.getElementById(`tile-${row}-${col}`);
+      tile.classList.add('flip');
+      setTimeout(() => {
+        tile.classList.add('revealed', state);
+        updateKey(stripAccents(guess[col]), state);
+      }, 250);
+    }, col * delay);
+  });
+
+  // Update hard mode requirements
+  if (settings.mode === 'hard') {
+    result.forEach((state, i) => {
+      const letter = stripAccents(guess[i]);
+      if (state === 'correct') {
+        if (!hardRequired.find(r => r.type==='correct' && r.pos===i)) {
+          hardRequired.push({letter, type:'correct', pos:i});
+        }
+      } else if (state === 'present') {
+        if (!hardRequired.find(r => r.letter===letter && r.type==='present')) {
+          hardRequired.push({letter, type:'present'});
+        }
+      }
+    });
+  }
+
+  // Wait for all flip animations to finish (last tile: col 4 * 300 + 250 + small buffer)
+  const totalDelay = 4 * delay + 250 + 200;
+
+  setTimeout(() => {
+    isRevealing = false;   // unblock input
+
+    const won = result.every(r => r === 'correct');
+    if (won) {
+      for (let c = 0; c < 5; c++) {
+        const tile = document.getElementById(`tile-${row}-${c}`);
+        if (tile) tile.textContent = targetWord[c];
+      }
+      result.forEach((_, col) => {
+        setTimeout(() => {
+          const tile = document.getElementById(`tile-${row}-${col}`);
+          if (tile) tile.classList.add('bounce');
+        }, col * 100);
+      });
+      clearInterval(timerInterval);
+      setTimeout(() => {
+        gameOver = true;
+        playSound('win');
+        launchConfetti();
+        updateStats(true, row + 1);
+        if (settings.mode === 'infinite') {
+          infiniteStreak++;
+          document.getElementById('streak-num').textContent = infiniteStreak;
+          setTimeout(() => startGame(), 2200);
+          showToast(`🎉 Acertou! Sequência: ${infiniteStreak}`);
+          return;
+        }
+        showEndModal(true, row + 1);
+      }, 600);
+    } else if (row >= 5) {
+      clearInterval(timerInterval);
+      setTimeout(() => {
+        gameOver = true;
+        playSound('lose');
+        updateStats(false, 0);
+        showEndModal(false, 0);
+      }, 400);
+    } else {
+      currentRow++;
+      currentCol = 0;
+      updateCursor();
+    }
+  }, totalDelay);
+}
+
+function updateKey(letter, state) {
+  const priority = {correct:3, present:2, absent:1};
+  const cur = keyState[letter];
+  if (!cur || priority[state] > priority[cur]) {
+    keyState[letter] = state;
+    const key = document.getElementById(`key-${letter}`);
+    if (key) { key.classList.remove('correct','present','absent'); key.classList.add(state); }
+  }
+}
+
+function shakeRow(row) {
+  const r = document.getElementById(`row-${row}`);
+  r.classList.add('shake');
+  playSound('error');
+  r.addEventListener('animationend', () => r.classList.remove('shake'), {once:true});
+}
+
+// ============================================================
+//  HINTS
+// ============================================================
+function renderHints() {
+  const bar = document.getElementById('hint-bar');
+  if (!settings.hints) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  bar.innerHTML = '<span id="hint-label" style="font-size:0.72rem;color:var(--text-light);font-weight:700">💡 Dicas:</span>';
+  for (let i = 0; i < MAX_HINTS; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'hint-token' + (i < hintsUsed ? ' used' : '');
+    btn.textContent = '💡';
+    btn.title = 'Usar dica';
+    btn.addEventListener('click', () => useHint());
+    bar.appendChild(btn);
+  }
+}
+
+function useHint() {
+  if (!settings.hints || hintsUsed >= MAX_HINTS || gameOver) return;
+  // Find unrevealed cols that haven't been hinted
+  const available = [];
+  for (let c = 0; c < 5; c++) {
+    const tile = document.getElementById(`tile-${currentRow}-${c}`);
+    if (!hintedCols.includes(c) && !tile.classList.contains('revealed')) available.push(c);
+  }
+  if (available.length === 0) { showToast('Nenhuma dica disponível!'); return; }
+  // Pick a random available col where the answer is not yet known
+  const notCorrect = available.filter(c => {
+    // check if this col has already been identified as correct in previous rows
+    for (const rr of revealedResults) {
+      if (rr.result[c] === 'correct') return false;
+    }
+    return true;
+  });
+  const col = (notCorrect.length > 0 ? notCorrect : available)[Math.floor(Math.random() * (notCorrect.length || available.length))];
+
+  // Place the letter
+  const letter = targetStripped[col];
+  board[currentRow][col] = letter;
+  const tile = document.getElementById(`tile-${currentRow}-${col}`);
+  tile.classList.remove('cursor');
+  tile.textContent = letter;
+  tile.classList.add('filled', 'hinted');
+  hintedCols.push(col);
+  hintsUsed++;
+
+  // Move cursor to first empty
+  for (let c = 0; c < 5; c++) {
+    if (board[currentRow][c] === '') { currentCol = c; break; }
+    if (c === 4) currentCol = 5;
+  }
+  updateCursor();
+  renderHints();
+  showToast(`Letra revelada: ${letter}`);
+}
+
+// ============================================================
+//  STATS
+// ============================================================
+function updateStats(won, attempts) {
+  stats.played++;
+  if (won) {
+    stats.wins++;
+    stats.currentStreak++;
+    stats.bestStreak = Math.max(stats.bestStreak, stats.currentStreak);
+    if (attempts >= 1 && attempts <= 6) stats.dist[attempts] = (stats.dist[attempts]||0) + 1;
+  } else {
+    stats.currentStreak = 0;
+  }
+  saveData();
+}
+
+function renderStats(lastAttempts) {
+  document.getElementById('st-played').textContent = stats.played;
+  document.getElementById('st-wins').textContent   = stats.wins;
+  document.getElementById('st-streak').textContent = stats.currentStreak;
+  document.getElementById('st-best').textContent   = stats.bestStreak;
+  const rate = stats.played > 0 ? Math.round((stats.wins/stats.played)*100) : 0;
+  document.getElementById('st-rate').textContent = rate + '%';
+
+  const maxDist = Math.max(...Object.values(stats.dist), 1);
+  const distDiv = document.getElementById('dist-bars');
+  distDiv.innerHTML = '';
+  for (let i = 1; i <= 6; i++) {
+    const count = stats.dist[i] || 0;
+    const pct   = Math.round((count / maxDist) * 100);
+    const isLast = lastAttempts === i;
+    distDiv.innerHTML += `
+      <div class="dist-row">
+        <div class="dist-label">${i}</div>
+        <div class="dist-bar-bg">
+          <div class="dist-bar ${isLast?'highlight':''}" style="width:${Math.max(pct,4)}%">
+            <span>${count}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+// ============================================================
+//  END MODAL
+// ============================================================
+function showEndModal(won, attempts) {
+  document.getElementById('end-word').textContent = targetWord;
+  document.getElementById('end-emoji').textContent = won
+    ? (attempts<=2?'🏆':attempts<=4?'🎉':'😅') : '😢';
+  document.getElementById('end-title').textContent = won
+    ? (attempts===1?'Incrível!':attempts<=3?'Parabéns!':attempts<=5?'Muito bem!':'Ufa!')
+    : 'Não foi dessa vez!';
+  document.getElementById('end-attempts').innerHTML = won
+    ? `Você acertou em <span>${attempts}</span> tentativa${attempts>1?'s':''}!`
+    : 'Melhor sorte na próxima!';
+
+  // Build share grid (emoji)
+  const EQ = {correct:'🟩', present:'🟨', absent:'⬛'};
+  const ECB = {correct:'🟦', present:'🟧', absent:'⬛'};
+  const emap = settings.colorblind ? ECB : EQ;
+  let grid = '';
+  revealedResults.forEach(({result}) => {
+    grid += result.map(r => emap[r]).join('') + '\n';
+  });
+  document.getElementById('share-grid').textContent = grid.trim();
+
+  openModal('end-modal');
+  renderStats(won ? attempts : 0);
+}
+
+function copyShare() {
+  const grid = document.getElementById('share-grid').textContent;
+  const mode = {normal:'Normal', hard:'Difícil', timer:'Tempo', infinite:'Infinito'}[settings.mode];
+  const txt = `TERMO — Modo ${mode}\n${grid}`;
+  navigator.clipboard.writeText(txt).then(() => showToast('Resultado copiado! ✅'))
+    .catch(() => showToast('Não foi possível copiar.'));
+}
+
+// ============================================================
+//  MODALS
+// ============================================================
+function openModal(id) {
+  if (id === 'stats-modal') renderStats(0);
+  document.getElementById(id).classList.add('show');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+function closeAllModals() {
+  ['end-modal','stats-modal','settings-modal'].forEach(id => closeModal(id));
+}
+function applyAndNewGame() {
+  closeAllModals();
+  // Small delay to let CSS transition finish before re-rendering
+  setTimeout(() => startGame(), 50);
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => {
+    if (e.target === el) closeModal(el.id);
+  });
+});
+
+// ============================================================
+//  SETTINGS TOGGLES
+// ============================================================
+function toggleTheme() {
+  settings.dark = !settings.dark;
+  applySettings(); saveData();
+}
+function toggleColorblind() {
+  settings.colorblind = document.getElementById('tog-colorblind').checked;
+  document.body.classList.toggle('colorblind', settings.colorblind);
+  saveData();
+}
+function toggleNoAnim() {
+  settings.noAnim = document.getElementById('tog-noanim').checked;
+  document.body.classList.toggle('no-anim', settings.noAnim);
+  saveData();
+}
+function toggleSound() {
+  settings.sound = document.getElementById('tog-sound').checked;
+  saveData();
+}
+function toggleHints() {
+  settings.hints = document.getElementById('tog-hints').checked;
+  renderHints(); saveData();
+}
+
+function setMode(mode) {
+  settings.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`mode-btn-${mode}`).classList.add('active');
+  updateModeDesc(); saveData();
+}
+
+const MODE_DESCS = {
+  normal:   '🎮 Modo padrão — 6 tentativas para adivinhar.',
+  hard:     '🔥 Difícil — letras corretas/presentes devem ser usadas nas próximas tentativas.',
+  timer:    '⏱️ Contrarrelógio — adivinhe em 60 segundos!',
+  infinite: '♾️ Infinito — acertou? Próxima palavra começa automaticamente. Veja sua sequência!'
+};
+function updateModeDesc() {
+  document.getElementById('mode-desc').textContent = MODE_DESCS[settings.mode] || '';
+}
+function updateModeBadge() {
+  const labels = {normal:'🎮 Normal', hard:'🔥 Difícil', timer:'⏱️ Tempo', infinite:'♾️ Infinito'};
+  document.getElementById('mode-badge').textContent = labels[settings.mode] || '🎮 Normal';
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ============================================================
+//  SOUND (Web Audio API — simple beeps)
+// ============================================================
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playSound(type) {
+  if (!settings.sound) return;
+  try {
+    const ctx = getAudio();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    if (type === 'type')  { o.frequency.value=440; g.gain.setValueAtTime(0.08,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.08); }
+    if (type === 'error') { o.frequency.value=200; o.type='sawtooth'; g.gain.setValueAtTime(0.12,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.2); }
+    if (type === 'win')   { o.frequency.value=880; o.type='sine'; g.gain.setValueAtTime(0.15,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5); }
+    if (type === 'lose')  { o.frequency.value=180; o.type='sawtooth'; g.gain.setValueAtTime(0.12,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4); }
+    o.start(ctx.currentTime); o.stop(ctx.currentTime+0.5);
+  } catch(e){}
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const colors = settings.dark
+    ? ['#ff3333','#ff7777','#ffaaaa','#cc0000','#ff9900','#ffdd00']
+    : settings.colorblind
+    ? ['#0072b2','#56b4e9','#e69f00','#f0e442','#009e73','#cc79a7']
+    : ['#60a5fa','#4ade80','#fbbf24','#f472b6','#a78bfa','#34d399','#7ac8e0'];
+  const particles = [];
+  for (let i = 0; i < 130; i++) {
+    particles.push({
+      x:Math.random()*canvas.width, y:-20,
+      vx:(Math.random()-0.5)*5, vy:Math.random()*3+2,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      size:Math.random()*9+4, rotation:Math.random()*360,
+      rs:(Math.random()-0.5)*9
+    });
+  }
+  function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p,i) => {
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.rotation+=p.rs;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rotation*Math.PI/180);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.5);
+      ctx.restore();
+      if(p.y>canvas.height) particles.splice(i,1);
+    });
+    if(particles.length>0) requestAnimationFrame(animate);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  animate();
+}
+
+// ============================================================
+//  PHYSICAL KEYBOARD
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey||e.altKey||e.metaKey) return;
+  if (e.key==='Backspace')  { e.preventDefault(); handleKey('BACKSPACE'); }
+  else if (e.key==='Enter') handleKey('ENTER');
+  else if (e.key==='ArrowLeft'  && !gameOver && !isRevealing && currentCol>0)  { currentCol--; updateCursor(); }
+  else if (e.key==='ArrowRight' && !gameOver && !isRevealing && currentCol<4)  { currentCol++; updateCursor(); }
+  else if (e.key==='Escape') {
+    ['end-modal','stats-modal','settings-modal'].forEach(id => {
+      document.getElementById(id).classList.remove('show');
+    });
+  }
+  else if (e.key.length===1) {
+    const k = e.key.toUpperCase();
+    if (/^[A-Z]$/.test(k)) handleKey(k);
+  }
+});
+
+// ============================================================
+//  START
+// ============================================================
+init();
+</script>
+</body>
+</html>
